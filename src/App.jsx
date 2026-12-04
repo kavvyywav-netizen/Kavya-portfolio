@@ -8,6 +8,7 @@ import Resume from './components/Resume.jsx';
 import Skills from './components/Skills.jsx';
 import Contact from './components/Contact.jsx';
 import AdminDashboard from './components/AdminDashboard.jsx';
+import TinyAiBuddy from './components/TinyAiBuddy.jsx';
 import { supabase, isSupabaseConfigured } from './lib/supabaseClient.js';
 
 const EMPTY_PROFILE = {
@@ -130,7 +131,6 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, [loadPortfolioData]);
 
-  // Helper to upload file to Supabase Storage
   const uploadAssetToStorage = async (folder, file) => {
     if (!file) return '';
     if (!isSupabaseConfigured || !supabase) {
@@ -156,7 +156,6 @@ export default function App() {
     return data?.publicUrl || '';
   };
 
-  // Save profile text fields
   const handleSaveProfile = async (nextProfile) => {
     setProfile(nextProfile);
 
@@ -180,7 +179,6 @@ export default function App() {
     });
   };
 
-  // Upload profile photo
   const handleUploadAvatar = async (file) => {
     if (!file) return;
     const publicUrl = await uploadAssetToStorage('avatars', file);
@@ -188,7 +186,6 @@ export default function App() {
     await handleSaveProfile(updated);
   };
 
-  // Upload resume PDF
   const handleUploadResume = async (input) => {
     if (!input) return;
 
@@ -221,7 +218,6 @@ export default function App() {
     }
   };
 
-  // Project CRUD
   const handleAddProject = async (newProject) => {
     let imageUrl = newProject.imageUrl || '';
     if (newProject.imageFile) {
@@ -320,7 +316,6 @@ export default function App() {
     await supabase.from('projects').delete().eq('id', projectId);
   };
 
-  // Certification CRUD
   const handleAddCertification = async (newCert) => {
     let fileUrl = newCert.fileUrl || '';
     if (newCert.fileObj) {
@@ -376,7 +371,6 @@ export default function App() {
     await supabase.from('certifications').delete().eq('id', certId);
   };
 
-  // Skill CRUD
   const handleAddSkill = async (newSkill) => {
     if (!isSupabaseConfigured || !supabase) {
       setSkills((prev) => [...prev, newSkill]);
@@ -410,6 +404,8 @@ export default function App() {
     await supabase.from('skills').delete().eq('id', skillId);
   };
 
+  const canManage = Boolean(sessionUser) || !isSupabaseConfigured;
+
   return (
     <div className="app-wrapper">
       <Navbar
@@ -425,9 +421,7 @@ export default function App() {
           certifications={certifications}
           skills={skills}
           sessionUser={sessionUser}
-          onSignOut={
-            supabase ? () => supabase.auth.signOut() : null
-          }
+          onSignOut={supabase ? () => supabase.auth.signOut() : null}
           onSaveProfile={handleSaveProfile}
           onUploadAvatar={handleUploadAvatar}
           onUploadResume={handleUploadResume}
@@ -443,18 +437,18 @@ export default function App() {
         <main>
           <Home
             profile={profile}
-            onQuickPhotoUpload={handleUploadAvatar}
+            onQuickPhotoUpload={canManage ? handleUploadAvatar : null}
           />
 
           <About
             profile={profile}
-            onUpdateProfile={handleSaveProfile}
-            onQuickPhotoUpload={handleUploadAvatar}
+            onUpdateProfile={canManage ? handleSaveProfile : null}
+            onQuickPhotoUpload={canManage ? handleUploadAvatar : null}
           />
 
           <Projects
             projects={projects}
-            canManage={Boolean(sessionUser) || !isSupabaseConfigured}
+            canManage={canManage}
             onAddProject={handleAddProject}
             onEditProject={handleEditProject}
             onDeleteProject={handleDeleteProject}
@@ -462,39 +456,25 @@ export default function App() {
 
           <Certifications
             certifications={certifications}
-            canManage={Boolean(sessionUser) || !isSupabaseConfigured}
+            canManage={canManage}
             onAddCertification={handleAddCertification}
             onDeleteCertification={handleDeleteCertification}
           />
 
           <Resume
             profile={profile}
-            canManage={Boolean(sessionUser) || !isSupabaseConfigured}
+            canManage={canManage}
             onUploadResume={handleUploadResume}
           />
 
           <Skills
             skills={skills}
-            canManage={Boolean(sessionUser) || !isSupabaseConfigured}
+            canManage={canManage}
             onAddSkill={handleAddSkill}
             onRemoveSkill={handleRemoveSkill}
           />
 
           <Contact
             profile={profile}
-            canManage={Boolean(sessionUser) || !isSupabaseConfigured}
-            onUpdateContact={handleSaveProfile}
-          />
-        </main>
-      )}
-
-      <footer className="footer">
-        <div className="container">
-          <p>
-            © {new Date().getFullYear()} {profile.fullName || 'Your Name'}. Built with care.
-          </p>
-        </div>
-      </footer>
-    </div>
-  );
-}
+            canManage={canManage}
+            on
