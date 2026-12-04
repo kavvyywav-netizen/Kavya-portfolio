@@ -4,6 +4,9 @@ import Home from './components/Home.jsx';
 import About from './components/About.jsx';
 import Projects from './components/Projects.jsx';
 import Certifications from './components/Certifications.jsx';
+import Resume from './components/Resume.jsx';
+import Skills from './components/Skills.jsx';
+import Contact from './components/Contact.jsx';
 
 export default function App() {
   const [isAdminView, setIsAdminView] = useState(false);
@@ -26,6 +29,7 @@ export default function App() {
 
   const [projects, setProjects] = useState([]);
   const [certifications, setCertifications] = useState([]);
+  const [skills, setSkills] = useState([]);
 
   const handleQuickPhotoUpload = (file) => {
     if (!file) return;
@@ -33,6 +37,14 @@ export default function App() {
     setProfile((prev) => ({
       ...prev,
       avatarUrl: previewUrl,
+    }));
+  };
+
+  const handleUploadResume = ({ resumeUrl, resumeFileName }) => {
+    setProfile((prev) => ({
+      ...prev,
+      resumeUrl,
+      resumeFileName,
     }));
   };
 
@@ -60,6 +72,15 @@ export default function App() {
 
   const handleDeleteCertification = (certId) => {
     setCertifications((prev) => prev.filter((item) => item.id !== certId));
+  };
+
+  // Skill handlers
+  const handleAddSkill = (newSkill) => {
+    setSkills((prev) => [...prev, newSkill]);
+  };
+
+  const handleRemoveSkill = (skillId) => {
+    setSkills((prev) => prev.filter((item) => item.id !== skillId));
   };
 
   return (
@@ -107,32 +128,24 @@ export default function App() {
             onDeleteCertification={handleDeleteCertification}
           />
 
-          <section id="resume" className="section">
-            <div className="container">
-              <div className="placeholder-card">
-                <h2>Resume Section</h2>
-                <p>Ready for Stage 5.</p>
-              </div>
-            </div>
-          </section>
+          <Resume
+            profile={profile}
+            canManage={true}
+            onUploadResume={handleUploadResume}
+          />
 
-          <section id="skills" className="section section-alt">
-            <div className="container">
-              <div className="placeholder-card">
-                <h2>Skills Section</h2>
-                <p>Ready for Stage 5.</p>
-              </div>
-            </div>
-          </section>
+          <Skills
+            skills={skills}
+            canManage={true}
+            onAddSkill={handleAddSkill}
+            onRemoveSkill={handleRemoveSkill}
+          />
 
-          <section id="contact" className="section">
-            <div className="container">
-              <div className="placeholder-card">
-                <h2>Contact Section</h2>
-                <p>Ready for Stage 5.</p>
-              </div>
-            </div>
-          </section>
+          <Contact
+            profile={profile}
+            canManage={true}
+            onUpdateContact={setProfile}
+          />
         </main>
       )}
 
