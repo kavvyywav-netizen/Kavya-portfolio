@@ -1435,3 +1435,427 @@ button {
   justify-content: flex-start;
   max-width: 100%;
 }
+/* Tiny AI Buddy Companion & Chat Widget */
+.buddy-widget-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+/* Floating Animated Companion */
+@keyframes buddyFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes buddyBlink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+.buddy-launcher {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffffff 0%, #fde6ec 100%);
+  border: 2.5px solid var(--rose-primary);
+  box-shadow: 0 10px 26px rgba(217, 119, 140, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: buddyFloat 3.2s ease-in-out infinite;
+  transition: var(--transition);
+}
+
+.buddy-launcher:hover {
+  transform: scale(1.06);
+  box-shadow: 0 14px 30px rgba(217, 119, 140, 0.36);
+}
+
+.buddy-ears {
+  position: absolute;
+  top: -7px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.buddy-ear {
+  width: 16px;
+  height: 16px;
+  border-radius: 50% 50% 20% 20%;
+  background-color: #fde6ec;
+  border: 2px solid var(--rose-primary);
+}
+
+.buddy-face {
+  position: relative;
+  width: 44px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.buddy-eyes {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 3px;
+}
+
+.buddy-eye {
+  width: 7px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--text-dark);
+  animation: buddyBlink 4.5s infinite;
+  position: relative;
+}
+
+.buddy-eye::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1.5px;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background-color: #ffffff;
+}
+
+.buddy-launcher.mood-happy .buddy-eye {
+  height: 5px;
+  border-radius: 8px 8px 0 0;
+  background-color: transparent;
+  border-top: 2.5px solid var(--text-dark);
+}
+
+.buddy-launcher.mood-happy .buddy-eye::after {
+  display: none;
+}
+
+.buddy-launcher.mood-thinking .buddy-eye.right {
+  transform: translateY(-2px);
+}
+
+.buddy-cheeks {
+  position: absolute;
+  top: 17px;
+  width: 40px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.buddy-cheek {
+  width: 8px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: #f4a4b6;
+  opacity: 0.75;
+}
+
+.buddy-mouth {
+  width: 10px;
+  height: 5px;
+  border-bottom: 2px solid var(--text-dark);
+  border-radius: 0 0 10px 10px;
+  margin-top: 2px;
+}
+
+.buddy-launcher.mood-thinking .buddy-mouth {
+  width: 6px;
+  height: 6px;
+  border: 2px solid var(--text-dark);
+  border-radius: 50%;
+}
+
+.buddy-tooltip {
+  position: absolute;
+  right: 76px;
+  background-color: var(--surface-white);
+  color: var(--text-dark);
+  border: 1px solid var(--rose-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-soft);
+  white-space: nowrap;
+}
+
+/* Chat Window */
+.buddy-chat-window {
+  width: 350px;
+  max-width: calc(100vw - 32px);
+  height: 460px;
+  max-height: calc(100vh - 120px);
+  background-color: var(--surface-white);
+  border: 1.5px solid var(--rose-border);
+  border-radius: 24px;
+  box-shadow: 0 18px 44px rgba(45, 35, 38, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.buddy-chat-header {
+  background: linear-gradient(135deg, #fdf0f3 0%, #fae0e7 100%);
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rose-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.buddy-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.buddy-mini-avatar {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid var(--rose-primary);
+}
+
+.mini-eye {
+  position: absolute;
+  top: 12px;
+  width: 4px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--text-dark);
+}
+
+.mini-eye.left {
+  left: 9px;
+}
+
+.mini-eye.right {
+  right: 9px;
+}
+
+.mini-smile {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 4px;
+  border-bottom: 1.8px solid var(--rose-primary);
+  border-radius: 0 0 8px 8px;
+}
+
+.buddy-chat-title {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  line-height: 1.2;
+}
+
+.buddy-chat-status {
+  font-size: 0.74rem;
+  color: var(--rose-primary);
+  font-weight: 600;
+}
+
+.buddy-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.75);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.buddy-close-btn:hover {
+  background-color: #ffffff;
+  color: var(--rose-primary);
+}
+
+.buddy-messages-area {
+  flex: 1;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: var(--bg-ivory);
+}
+
+.buddy-msg-row {
+  display: flex;
+}
+
+.buddy-msg-row.user {
+  justify-content: flex-end;
+}
+
+.buddy-msg-row.bot {
+  justify-content: flex-start;
+}
+
+.buddy-msg-bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  white-space: pre-line;
+}
+
+.buddy-msg-row.bot .buddy-msg-bubble {
+  background-color: var(--surface-white);
+  color: var(--text-dark);
+  border: 1px solid var(--rose-border);
+  border-bottom-left-radius: 6px;
+}
+
+.buddy-msg-row.user .buddy-msg-bubble {
+  background-color: var(--rose-primary);
+  color: #ffffff;
+  border-bottom-right-radius: 6px;
+}
+
+/* Typing Dots */
+@keyframes typingBounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.typing-bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 16px;
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--rose-primary);
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* Suggested Questions */
+.buddy-suggestions {
+  padding: 8px 12px;
+  background-color: var(--bg-blush);
+  border-top: 1px solid var(--rose-border);
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.buddy-suggestions::-webkit-scrollbar {
+  display: none;
+}
+
+.buddy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-white);
+  border: 1px solid var(--rose-border);
+  color: var(--text-dark);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.buddy-chip:hover:not(:disabled) {
+  border-color: var(--rose-primary);
+  color: var(--rose-primary);
+}
+
+/* Chat Input */
+.buddy-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: var(--surface-white);
+  border-top: 1px solid var(--rose-border);
+}
+
+.buddy-input-bar input {
+  flex: 1;
+  border: 1.5px solid var(--rose-border);
+  border-radius: var(--radius-pill);
+  padding: 8px 14px;
+  font-size: 0.86rem;
+  font-family: inherit;
+  background-color: var(--bg-ivory);
+  color: var(--text-dark);
+}
+
+.buddy-input-bar input:focus {
+  outline: none;
+  border-color: var(--rose-primary);
+}
+
+.buddy-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--rose-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.buddy-send-btn:hover:not(:disabled) {
+  background-color: var(--rose-hover);
+}
+
+.buddy-send-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
