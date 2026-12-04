@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import Navbar from './components/Navbar.jsx';
+import Home from './components/Home.jsx';
+import About from './components/About.jsx';
 
 export default function App() {
   const [isAdminView, setIsAdminView] = useState(false);
@@ -20,9 +22,14 @@ export default function App() {
     github: '',
   });
 
-  const [projects, setProjects] = useState([]);
-  const [certifications, setCertifications] = useState([]);
-  const [skills, setSkills] = useState([]);
+  const handleQuickPhotoUpload = (file) => {
+    if (!file) return;
+    const previewUrl = URL.createObjectURL(file);
+    setProfile((prev) => ({
+      ...prev,
+      avatarUrl: previewUrl,
+    }));
+  };
 
   return (
     <div className="app-wrapper">
@@ -37,29 +44,22 @@ export default function App() {
           <div className="container">
             <div className="placeholder-card">
               <h2>Admin Dashboard</h2>
-              <p>We will build the full upload & management system here in Stage 6.</p>
+              <p>We will build the full upload &amp; management system here in Stage 6.</p>
             </div>
           </div>
         </main>
       ) : (
         <main>
-          <section id="home" className="section">
-            <div className="container">
-              <div className="placeholder-card">
-                <h2>Home Section</h2>
-                <p>Ready for Stage 3.</p>
-              </div>
-            </div>
-          </section>
+          <Home
+            profile={profile}
+            onQuickPhotoUpload={handleQuickPhotoUpload}
+          />
 
-          <section id="about" className="section section-alt">
-            <div className="container">
-              <div className="placeholder-card">
-                <h2>About Me Section</h2>
-                <p>Ready for Stage 3.</p>
-              </div>
-            </div>
-          </section>
+          <About
+            profile={profile}
+            onUpdateProfile={setProfile}
+            onQuickPhotoUpload={handleQuickPhotoUpload}
+          />
 
           <section id="projects" className="section">
             <div className="container">
