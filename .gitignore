@@ -1,0 +1,18 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependencies
+node_modules
+dist
+dist-ssr
+
+# Environment variables (NEVER upload secrets to GitHub)
+.env
+.env.local
+.env.production
+
+# Editor & OS files
+.DS_Store
+.vscode
