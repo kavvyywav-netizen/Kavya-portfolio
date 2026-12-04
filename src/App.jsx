@@ -7,6 +7,7 @@ import Certifications from './components/Certifications.jsx';
 import Resume from './components/Resume.jsx';
 import Skills from './components/Skills.jsx';
 import Contact from './components/Contact.jsx';
+import AdminDashboard from './components/AdminDashboard.jsx';
 
 export default function App() {
   const [isAdminView, setIsAdminView] = useState(false);
@@ -40,12 +41,21 @@ export default function App() {
     }));
   };
 
-  const handleUploadResume = ({ resumeUrl, resumeFileName }) => {
-    setProfile((prev) => ({
-      ...prev,
-      resumeUrl,
-      resumeFileName,
-    }));
+  const handleUploadResume = (input) => {
+    if (!input) return;
+    if (input instanceof File) {
+      setProfile((prev) => ({
+        ...prev,
+        resumeUrl: URL.createObjectURL(input),
+        resumeFileName: input.name,
+      }));
+    } else {
+      setProfile((prev) => ({
+        ...prev,
+        resumeUrl: input.resumeUrl,
+        resumeFileName: input.resumeFileName,
+      }));
+    }
   };
 
   // Project handlers
@@ -92,14 +102,24 @@ export default function App() {
       />
 
       {isAdminView ? (
-        <main className="section">
-          <div className="container">
-            <div className="placeholder-card">
-              <h2>Admin Dashboard</h2>
-              <p>We will build the full upload &amp; management system here in Stage 6.</p>
-            </div>
-          </div>
-        </main>
+        <AdminDashboard
+          profile={profile}
+          projects={projects}
+          certifications={certifications}
+          skills={skills}
+          sessionUser={null}
+          onSignOut={null}
+          onSaveProfile={setProfile}
+          onUploadAvatar={handleQuickPhotoUpload}
+          onUploadResume={handleUploadResume}
+          onAddProject={handleAddProject}
+          onEditProject={handleEditProject}
+          onDeleteProject={handleDeleteProject}
+          onAddCertification={handleAddCertification}
+          onDeleteCertification={handleDeleteCertification}
+          onAddSkill={handleAddSkill}
+          onRemoveSkill={handleRemoveSkill}
+        />
       ) : (
         <main>
           <Home
