@@ -8,6 +8,7 @@ import Resume from './components/Resume.jsx';
 import Skills from './components/Skills.jsx';
 import Contact from './components/Contact.jsx';
 import AdminDashboard from './components/AdminDashboard.jsx';
+import AdminLogin from './components/AdminLogin.jsx';
 import TinyAiBuddy from './components/TinyAiBuddy.jsx';
 import { supabase, isSupabaseConfigured } from './lib/supabaseClient.js';
 
@@ -28,11 +29,14 @@ const EMPTY_PROFILE = {
 
 export default function App() {
   const [isAdminView, setIsAdminView] = useState(false);
+  const [localPreviewMode, setLocalPreviewMode] = useState(false);
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [projects, setProjects] = useState([]);
   const [certifications, setCertifications] = useState([]);
   const [skills, setSkills] = useState([]);
   const [sessionUser, setSessionUser] = useState(null);
+
+  const canManage = Boolean(sessionUser) || (!isSupabaseConfigured && localPreviewMode);
 
   const loadPortfolioData = useCallback(async () => {
     if (!isSupabaseConfigured || !supabase) return;
@@ -131,6 +135,15 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, [loadPortfolioData]);
 
+  const handleSignOut = async () => {
+    setLocalPreviewMode(false);
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setSessionUser(null);
+    setIsAdminView(false);
+  };
+
   const uploadAssetToStorage = async (folder, file) => {
     if (!file) return '';
     if (!isSupabaseConfigured || !supabase) {
@@ -159,7 +172,7 @@ export default function App() {
   const handleSaveProfile = async (nextProfile) => {
     setProfile(nextProfile);
 
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase || !sessionUser) return;
 
     await supabase.from('portfolio_profile').upsert({
       id: 'main',
@@ -233,7 +246,7 @@ export default function App() {
       imageUrl,
     };
 
-    if (!isSupabaseConfigured || !supabase) {
+    if (!isSupabaseConfigured || !supabase || !sessionUser) {
       setProjects((prev) => [
         { ...cleanProject, id: Date.now().toString() },
         ...prev,
@@ -295,7 +308,7 @@ export default function App() {
       prev.map((item) => (item.id === cleanProject.id ? cleanProject : item))
     );
 
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase || !sessionUser) return;
 
     await supabase
       .from('projects')
@@ -312,7 +325,7 @@ export default function App() {
 
   const handleDeleteProject = async (projectId) => {
     setProjects((prev) => prev.filter((item) => item.id !== projectId));
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase || !sessionUser) return;
     await supabase.from('projects').delete().eq('id', projectId);
   };
 
@@ -330,7 +343,7 @@ export default function App() {
       fileType: newCert.fileType || 'image',
     };
 
-    if (!isSupabaseConfigured || !supabase) {
+    if (!isSupabaseConfigured || !supabase || !sessionUser) {
       setCertifications((prev) => [
         { ...cleanCert, id: Date.now().toString() },
         ...prev,
@@ -367,12 +380,12 @@ export default function App() {
 
   const handleDeleteCertification = async (certId) => {
     setCertifications((prev) => prev.filter((item) => item.id !== certId));
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase || !sessionUser) return;
     await supabase.from('certifications').delete().eq('id', certId);
   };
 
   const handleAddSkill = async (newSkill) => {
-    if (!isSupabaseConfigured || !supabase) {
+    if (!isSupabaseConfigured || !supabase || !sessionUser) {
       setSkills((prev) => [...prev, newSkill]);
       return;
     }
@@ -400,11 +413,9 @@ export default function App() {
 
   const handleRemoveSkill = async (skillId) => {
     setSkills((prev) => prev.filter((item) => item.id !== skillId));
-    if (!isSupabaseConfigured || !supabase) return;
+    if (!isSupabaseConfigured || !supabase || !sessionUser) return;
     await supabase.from('skills').delete().eq('id', skillId);
   };
-
-  const canManage = Boolean(sessionUser) || !isSupabaseConfigured;
 
   return (
     <div className="app-wrapper">
@@ -415,24 +426,31 @@ export default function App() {
       />
 
       {isAdminView ? (
-        <AdminDashboard
-          profile={profile}
-          projects={projects}
-          certifications={certifications}
-          skills={skills}
-          sessionUser={sessionUser}
-          onSignOut={supabase ? () => supabase.auth.signOut() : null}
-          onSaveProfile={handleSaveProfile}
-          onUploadAvatar={handleUploadAvatar}
-          onUploadResume={handleUploadResume}
-          onAddProject={handleAddProject}
-          onEditProject={handleEditProject}
-          onDeleteProject={handleDeleteProject}
-          onAddCertification={handleAddCertification}
-          onDeleteCertification={handleDeleteCertification}
-          onAddSkill={handleAddSkill}
-          onRemoveSkill={handleRemoveSkill}
-        />
+        canManage ? (
+          <AdminDashboard
+            profile={profile}
+            projects={projects}
+            certifications={certifications}
+            skills={skills}
+            sessionUser={sessionUser}
+            onSignOut={handleSignOut}
+            onSaveProfile={handleSaveProfile}
+            onUploadAvatar={handleUploadAvatar}
+            onUploadResume={handleUploadResume}
+            onAddProject={handleAddProject}
+            onEditProject={handleEditProject}
+            onDeleteProject={handleDeleteProject}
+            onAddCertification={handleAddCertification}
+            onDeleteCertification={handleDeleteCertification}
+            onAddSkill={handleAddSkill}
+            onRemoveSkill={handleRemoveSkill}
+          />
+        ) : (
+          <AdminLogin
+            onLoginSuccess={(user) => setSessionUser(user)}
+            onDemoBypass={() => setLocalPreviewMode(true)}
+          />
+        )
       ) : (
         <main>
           <Home
@@ -477,4 +495,25 @@ export default function App() {
           <Contact
             profile={profile}
             canManage={canManage}
-            on
+            onUpdateContact={handleSaveProfile}
+          />
+        </main>
+      )}
+
+      <TinyAiBuddy
+        profile={profile}
+        projects={projects}
+        certifications={certifications}
+        skills={skills}
+      />
+
+      <footer className="footer">
+        <div className="container">
+          <p>
+            © {new Date().getFullYear()} {profile.fullName || 'Your Name'}. Built with care.
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
