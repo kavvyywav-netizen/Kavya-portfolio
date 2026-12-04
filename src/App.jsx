@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import Navbar from './components/Navbar.jsx';
 import Home from './components/Home.jsx';
 import About from './components/About.jsx';
+import Projects from './components/Projects.jsx';
+import Certifications from './components/Certifications.jsx';
 
 export default function App() {
   const [isAdminView, setIsAdminView] = useState(false);
@@ -22,6 +24,9 @@ export default function App() {
     github: '',
   });
 
+  const [projects, setProjects] = useState([]);
+  const [certifications, setCertifications] = useState([]);
+
   const handleQuickPhotoUpload = (file) => {
     if (!file) return;
     const previewUrl = URL.createObjectURL(file);
@@ -29,6 +34,32 @@ export default function App() {
       ...prev,
       avatarUrl: previewUrl,
     }));
+  };
+
+  // Project handlers
+  const handleAddProject = (newProject) => {
+    setProjects((prev) => [newProject, ...prev]);
+  };
+
+  const handleEditProject = (updatedProject) => {
+    setProjects((prev) =>
+      prev.map((item) =>
+        item.id === updatedProject.id ? updatedProject : item
+      )
+    );
+  };
+
+  const handleDeleteProject = (projectId) => {
+    setProjects((prev) => prev.filter((item) => item.id !== projectId));
+  };
+
+  // Certification handlers
+  const handleAddCertification = (newCert) => {
+    setCertifications((prev) => [newCert, ...prev]);
+  };
+
+  const handleDeleteCertification = (certId) => {
+    setCertifications((prev) => prev.filter((item) => item.id !== certId));
   };
 
   return (
@@ -61,23 +92,20 @@ export default function App() {
             onQuickPhotoUpload={handleQuickPhotoUpload}
           />
 
-          <section id="projects" className="section">
-            <div className="container">
-              <div className="placeholder-card">
-                <h2>Projects Section</h2>
-                <p>Ready for Stage 4.</p>
-              </div>
-            </div>
-          </section>
+          <Projects
+            projects={projects}
+            canManage={true}
+            onAddProject={handleAddProject}
+            onEditProject={handleEditProject}
+            onDeleteProject={handleDeleteProject}
+          />
 
-          <section id="certifications" className="section section-alt">
-            <div className="container">
-              <div className="placeholder-card">
-                <h2>Certifications Section</h2>
-                <p>Ready for Stage 4.</p>
-              </div>
-            </div>
-          </section>
+          <Certifications
+            certifications={certifications}
+            canManage={true}
+            onAddCertification={handleAddCertification}
+            onDeleteCertification={handleDeleteCertification}
+          />
 
           <section id="resume" className="section">
             <div className="container">
